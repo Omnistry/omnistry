@@ -1,0 +1,32 @@
+# Sveltia CMS (works with Decap CMS config). Open https://omnistry.nl/admin/
+backend:
+  name: github
+  repo: Omnistry/omnistry
+  branch: main
+  auth_methods: [token]          # inloggen met een GitHub-token, geen OAuth-server nodig
+
+site_url: https://omnistry.nl
+locale: nl
+media_folder: static/uploads
+public_folder: /uploads
+
+collections:
+  - name: notes
+    label: Notes
+    label_singular: Note
+    folder: content/notes
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    sortable_fields: [date, title]
+    summary: "{{date}} · {{title}}"
+    fields:
+      - { name: title, label: "Titel", widget: string }
+      - { name: date, label: "Datum", widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD-MM-YYYY" }
+      - { name: excerpt, label: "Samenvatting (op de homepage)", widget: text, hint: "Twee of drie zinnen." }
+      - { name: body, label: "Tekst", widget: markdown }
+      - { name: draft, label: "Concept (nog niet publiceren)", widget: boolean, default: false, required: false }
+      - { name: title_en, label: "Titel (Engels)", widget: string, required: false, hint: "Leeg laten? Dan toont de Engelse site de Nederlandse note." }
+      - { name: excerpt_en, label: "Samenvatting (Engels)", widget: text, required: false }
+      - { name: body_en, label: "Tekst (Engels)", widget: markdown, required: false }
