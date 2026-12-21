@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{head_links}}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="{{home_url}}"><img src="/logo.svg" alt=""><span>Omnistry</span></a>
+  <a class="lang" href="{{alt_url}}" hreflang="{{alt_lang}}" aria-label="{{alt_label}}">{{lang_upper}} <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h9l-2.5-2.5M13 11H4l2.5 2.5"/></svg> <i>{{alt_upper}}</i></a>
+</header>
+<main class="panel">
+  <div class="wrap">
+{{content}}
+  </div>
+</main>
+<footer class="foot">
+  <span>© {{year}} Omnistry</span>
+  <nav><a href="{{home_url}}">{{t_home}}</a><a href="{{notes_url}}">Notes</a><a href="{{home_url}}#contact">Contact</a></nav>
+</footer>
+</body>
+</html>
