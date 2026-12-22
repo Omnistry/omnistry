@@ -8,6 +8,8 @@ Run locally:  pip install markdown pyyaml  &&  python build.py
 import datetime as dt
 import html
 from urllib.parse import quote
+import hashlib as _h
+CSS_V = _h.md5(open(__import__("os").path.join(__import__("os").path.dirname(__file__) or ".", "static/assets/note.css"),"rb").read()).hexdigest()[:8]
 import json
 import re
 import shutil
@@ -190,7 +192,7 @@ def note_shell(home_tpl, home):
         return re.sub(r'(<a\b[^>]*?)href="#"', lambda m: f'{m.group(1)}href="{home}"', part)
 
     head = fix(head).replace('<div class="screen">', '<div class="screen np-screen">', 1)
-    head = head.replace("</head>", '<link rel="stylesheet" href="/assets/note.css">\n</head>', 1)
+    head = head.replace("</head>", '<link rel="stylesheet" href="/assets/note.css?v=' + CSS_V + '">\n</head>', 1)
     return fix(head) + "</div>\n{{content}}\n" + fix(tail)
 
 
