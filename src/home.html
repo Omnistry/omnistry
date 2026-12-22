@@ -1055,7 +1055,7 @@
     document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
   })();
   // CONTACT: change these two lines to change the address and the name on the envelope
-  var CONTACT={email:"hello@omnistry.nl", name:"Omnistry"};
+  var CONTACT={email:document.documentElement.lang==="nl"?"klopklop@omnistry.nl":"knockknock@omnistry.nl", name:"Omnistry"};
   (function(){
     var root=document.documentElement;
     var T={
@@ -1207,7 +1207,7 @@
   (function(){
     var chat=document.getElementById("kk-chat"), ch=document.getElementById("kk-choices"); if(!chat) return;
     var root=document.documentElement, box=document.createElement("div");
-    var EMAIL=(window.CONTACT&&CONTACT.email)||"hello@omnistry.nl";
+    var EMAIL=(window.CONTACT&&CONTACT.email)||"klopklop@omnistry.nl";
     function L(){return root.lang==="nl"?"nl":"en"}
     function bi(en,nl){return '<span lang="en">'+en+'</span><span lang="nl">'+nl+'</span>'}
     var WHO=[
