@@ -305,7 +305,7 @@ def build():
     <div class="np-grid">
       <div class="np-head-in">
         <h1>{t["notes_h1"]}</h1>
-        <p class="np-lead">{t["notes_sub"]}</p>
+        <p class="np-lead nl-lead">{t["notes_sub"]}</p>
       </div>
     </div>
   </header>
