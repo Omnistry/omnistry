@@ -45,7 +45,7 @@ collections:
       - { name: date, label: "Datum", widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD-MM-YYYY" }
       - { name: excerpt, label: "Samenvatting (op de homepage)", widget: text, hint: "Twee of drie zinnen." }
       - { name: image, label: "Omslagbeeld (optioneel)", widget: image, required: false, hint: "Liggend beeld, het liefst 16:9. Komt bovenaan de note." }
-      - { name: card_image, label: "Beeld voor het overzicht (optioneel)", widget: image, required: false, hint: "Bijna vierkant, bijvoorbeeld 1000 x 1050. Komt op de kaart in /notes/. Leeg laten? Dan gebruikt de kaart het omslagbeeld." }
+      - { name: card_image, label: "Icoon voor het overzicht (optioneel)", widget: image, required: false, hint: "Klein transparant beeld (PNG of SVG). Staat in het midden van het donkere vlak op de kaart in /notes/. Leeg laten? Dan staat daar het Omnistry-logo." }
       - { name: body, label: "Tekst", widget: markdown, hint: "Gebruik koppen (H2 en H3): die vormen automatisch de inhoudsopgave." }
       - { name: draft, label: "Concept (nog niet publiceren)", widget: boolean, default: false, required: false }
       - { name: title_en, label: "Titel (Engels)", widget: string, required: false, hint: "Leeg laten? Dan toont de Engelse site de Nederlandse note." }
