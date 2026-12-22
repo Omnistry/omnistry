@@ -667,7 +667,10 @@
     .foot-cols{grid-template-columns:1fr 1fr}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important;transform:none!important}}
-  @media (max-width:440px){.isl-links a[href="#about"]{display:none}}
+  @media (max-width:440px){.island.open .isl-links a,.island.open .isl-notes{padding:9px 7px;font-size:12.5px}.island.open .isl-links a:first-child{margin-left:4px}.island.open .isl-links .isl-cta{margin-left:4px;padding:10px 12px}.isl-notes svg{width:12px}}
+  /* phones: the hero shows only the copy; chat, card and km tile stay off */
+  @media (max-width:700px){.hero .chat{display:none}.hero{padding-bottom:56px}.hero h1{font-size:min(44px,10vw)}}
+  @media (hover:none){.island:not(.notes-open) .isl-notes:hover{background:none;color:rgba(255,255,255,.75)}}
   @media (max-width:900px){.wcard-wrap{--W:128px}}
   @media (max-width:900px){.screen nav .logo{visibility:hidden}}
 
