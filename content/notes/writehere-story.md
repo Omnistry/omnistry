@@ -1,11 +1,11 @@
 ---
 title: Hoe writehe.re begon met een halflege verjaardagskaart
 date: 2026-12-18
-excerpt: Concepttekst. Een chatbot leest je tekst precies zoals hij er staat. Elke vage zin komt terug als een vaag antwoord. Daardoor schrijf ik anders, ook voor mensen.
+excerpt: Waar laat je een kaart die iedereen moet tekenen, behalve de jarige? Op de lunchtafel lukt het in elk geval niet. Over hoe een klein kantoorprobleem uitgroeide tot writehe.re.
 image: /uploads/writehere card.png
 draft: false
 title_en: How writehe.re started with a half-empty birthday card
-excerpt_en: Draft text. A chatbot reads your text exactly as it is written. Every vague sentence comes back as a vague answer. That changed how I write, for people too.
+excerpt_en: Where do you leave a card that everyone should sign, except the birthday person? The lunch table certainly won't work. On how a small office problem grew into writehe.re.
 body_en: |-
   Where do you leave a birthday card that everyone at the office has to sign? On the lunch table? Everyone passes by there. Including the birthday person, sandwich in hand. Take it round every desk, then? It won't stay a secret for long, and there's always someone who just happens to be out.
 
