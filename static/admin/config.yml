@@ -6,6 +6,25 @@ backend:
   auth_methods: [token]          # inloggen met een GitHub-token, geen OAuth-server nodig
 
 site_url: https://omnistry.nl
+display_url: https://omnistry.nl
+
+# Look and feel in Omnistry style
+app_title: Omnistry
+logo:
+  src: /favicon.svg
+  show_in_header: true
+theme:
+  colors:
+    accent:
+      light: '#121212'
+      dark: '#f3f1ec'
+    background:
+      light: '#f3f1ec'
+      dark: '#121212'
+  fonts:
+    body: Inter Tight, system-ui, sans-serif
+    heading: Instrument Serif, Georgia, serif
+  border_radius: 10
 locale: nl
 media_folder: static/uploads
 public_folder: /uploads
