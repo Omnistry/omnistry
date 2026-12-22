@@ -7,6 +7,7 @@ Run locally:  pip install markdown pyyaml  &&  python build.py
 """
 import datetime as dt
 import html
+from urllib.parse import quote
 import json
 import re
 import shutil
@@ -131,8 +132,8 @@ def load_notes():
         notes.append({
             "slug": f.stem,
             "date": d,
-            "image": str(meta.get("image") or ""),
-            "card_image": str(meta.get("card_image") or ""),
+            "image": quote(str(meta.get("image") or ""), safe="/:.-_~%"),
+            "card_image": quote(str(meta.get("card_image") or ""), safe="/:.-_~%"),
             "nl": {"title": title, "excerpt": str(meta.get("excerpt") or ""), "body": body.strip()},
             "en": {
                 "title": str(meta.get("title_en") or ""),
@@ -250,8 +251,9 @@ def build():
             cards = ""
             for n in notes:
                 nt, _ = text(n, lang)
-                card_src = n["card_image"] or n["image"]
-                img = f'<img src="{html.escape(card_src)}" alt="" loading="lazy">' if card_src else ph
+                # Overview tile: always the dark grid; your own transparent icon replaces the logo
+                img = (f'<span class="nl-ph" aria-hidden="true"><img class="nl-icon" src="{html.escape(n["card_image"])}" alt="" loading="lazy"></span>'
+                       if n["card_image"] else ph)
                 cards += (f'\n        <a class="nl-card" href="{note_url(lang, n["slug"])}">'
                           f'<span class="nl-img">{img}</span>'
                           f'<span class="nl-txt">{meta(n)}<b>{html.escape(nt["title"])}</b>'
