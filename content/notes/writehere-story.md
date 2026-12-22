@@ -3,6 +3,7 @@ title: Hoe writehe.re begon met een halflege verjaardagskaart
 date: 2026-12-18
 excerpt: Waar laat je een kaart die iedereen moet tekenen, behalve de jarige? Op de lunchtafel lukt het in elk geval niet. Over hoe een klein kantoorprobleem uitgroeide tot writehe.re.
 image: /uploads/writehere card.png
+card_image: /uploads/writehere card.png
 draft: false
 title_en: How writehe.re started with a half-empty birthday card
 excerpt_en: Where do you leave a card that everyone should sign, except the birthday person? The lunch table certainly won't work. On how a small office problem grew into writehe.re.
