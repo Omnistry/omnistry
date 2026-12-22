@@ -12,6 +12,9 @@
 <style>
   /* Make sure the sign-in screen uses the Omnistry fonts too */
   body,button,input,textarea,select{font-family:"Inter Tight",system-ui,sans-serif}
+  /* Instrument Serif only has one weight: stop the browser from faking bold */
+  *{font-synthesis:none}
+  h1,h2{font-weight:400}
 </style>
 </head>
 <body>
