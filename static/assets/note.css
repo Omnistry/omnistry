@@ -48,6 +48,8 @@
   .np-side-in{position:static}
   .np-meta{display:flex;gap:28px}
   .np-meta div+div{margin-top:0}
+  .np-toc{display:none}
+  .np-grid{gap:28px}
 }
 
 /* Notes overview: cards in rows of three */
