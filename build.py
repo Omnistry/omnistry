@@ -33,6 +33,10 @@ T = {
         "only_other": "",
         "switch": "Switch to English",
         "date_locale": "nl",
+        "t_date": "Datum",
+        "t_read": "Leestijd",
+        "t_min": "min lezen",
+        "t_toc": "Inhoud",
     },
     "en": {
         "home_title": "Omnistry · Small software for the moments between people",
@@ -46,6 +50,10 @@ T = {
         "only_other": "This note is only available in Dutch for now.",
         "switch": "Wissel naar Nederlands",
         "date_locale": "en",
+        "t_date": "Date",
+        "t_read": "Reading time",
+        "t_min": "min read",
+        "t_toc": "Contents",
     },
 }
 MONTHS = {
@@ -119,6 +127,7 @@ def load_notes():
         notes.append({
             "slug": f.stem,
             "date": d,
+            "image": str(meta.get("image") or ""),
             "nl": {"title": title, "excerpt": str(meta.get("excerpt") or ""), "body": body.strip()},
             "en": {
                 "title": str(meta.get("title_en") or ""),
@@ -142,6 +151,41 @@ def text(note, lang):
 
 def md(s):
     return markdown.markdown(s, extensions=["extra", "sane_lists"])
+
+
+def md_toc(s):
+    """Markdown to HTML with ids on headings, plus the h2/h3 list for the table of contents."""
+    m = markdown.Markdown(extensions=["extra", "sane_lists", "toc"], extension_configs={"toc": {"toc_depth": "2-3"}})
+    body = m.convert(s)
+    items = []
+
+    def walk(tokens):
+        for t in tokens:
+            items.append((t["level"], t["id"], t["name"]))
+            walk(t.get("children", []))
+
+    walk(m.toc_tokens)
+    return body, [i for i in items if i[0] in (2, 3)]
+
+
+def reading_minutes(s):
+    words = len(re.findall(r"\w+", re.sub(r"[#>*_`\[\]()!-]", " ", s)))
+    return max(1, round(words / 200))
+
+
+def note_shell(home_tpl, home):
+    """Homepage nav + footer + scripts around a note. Section links point back to the homepage."""
+    head, rest = home_tpl.split("<!--NOTE-CUT-START-->", 1)
+    _, tail = rest.split("<!--NOTE-CUT-END-->", 1)
+
+    def fix(part):
+        # only links (<a ...>), never <use href="#omx"> inside the logo svgs
+        part = re.sub(r'(<a\b[^>]*?)href="#([a-z][\w-]*)"', lambda m: f'{m.group(1)}href="{home}#{m.group(2)}"', part)
+        return re.sub(r'(<a\b[^>]*?)href="#"', lambda m: f'{m.group(1)}href="{home}"', part)
+
+    head = fix(head).replace('<div class="screen">', '<div class="screen np-screen">', 1)
+    head = head.replace("</head>", '<link rel="stylesheet" href="/assets/note.css">\n</head>', 1)
+    return fix(head) + "</div>\n{{content}}\n" + fix(tail)
 
 
 def build():
@@ -195,21 +239,74 @@ def build():
         }))
 
         # Single notes
+        shell = note_shell(home_tpl, home_url(lang))
         for n in notes:
             nt, fallback = text(n, lang)
-            only = f'\n    <p class="note-only">{t["only_other"]}</p>' if fallback and t["only_other"] else ""
-            lead = f'\n    <p class="lead">{html.escape(nt["excerpt"])}</p>' if nt["excerpt"] else ""
-            content = (
-                f'    <a class="back" href="{notes_url(lang)}">{t["back"]}</a>\n'
-                f'    <time class="date" datetime="{n["date"].isoformat()}">{fmt_date(n["date"], lang)}</time>\n'
-                f'    <h1>{html.escape(nt["title"])}</h1>{lead}{only}\n'
-                f'    <div class="prose">\n{md(nt["body"])}\n    </div>'
-            )
-            write(OUT / prefix(lang).lstrip("/") / "notes" / n["slug"] / "index.html", fill(page_tpl, {
-                **common, "title": html.escape(nt["title"]) + " · Omnistry",
+            body_html, toc = md_toc(nt["body"])
+            only = f'\n        <p class="np-only">{t["only_other"]}</p>' if fallback and t["only_other"] else ""
+            lead = f'\n        <p class="np-lead">{html.escape(nt["excerpt"])}</p>' if nt["excerpt"] else ""
+            cover = (f'\n        <img class="np-cover" src="{html.escape(n["image"])}" alt="{html.escape(nt["title"])}">'
+                     if n["image"] else "")
+            toc_html = ""
+            if toc:
+                lis = "".join(f'<li class="lv{lv}"><a href="#{hid}">{name}</a></li>' for lv, hid, name in toc)
+                toc_html = f'\n          <div class="np-toc" role="navigation" aria-label="{t["t_toc"]}"><h6>{t["t_toc"]}</h6><ol>{lis}</ol></div>'
+            content = f'''<main class="np">
+  <header class="np-head">
+    <div class="np-grid">
+      <div class="np-head-in">
+        <a class="np-back" href="{notes_url(lang)}">{t["back"]}</a>
+        <h1>{html.escape(nt["title"])}</h1>{lead}{only}
+      </div>
+    </div>
+  </header>
+  <div class="np-body">
+    <div class="np-grid">
+      <aside class="np-side">
+        <div class="np-side-in">
+          <dl class="np-meta">
+            <div><dt>{t["t_date"]}</dt><dd><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><time datetime="{n["date"].isoformat()}">{fmt_date(n["date"], lang)}</time></dd></div>
+            <div><dt>{t["t_read"]}</dt><dd><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>{reading_minutes(nt["body"])} {t["t_min"]}</dd></div>
+          </dl>{toc_html}
+        </div>
+      </aside>
+      <article class="np-article">{cover}
+        <div class="np-prose">
+{body_html}
+        </div>
+        <div class="np-end"><a href="{notes_url(lang)}">{t["back"]}</a></div>
+      </article>
+    </div>
+  </div>
+</main>
+<script>
+  // Table of contents: highlight the section that is being read
+  (function(){{
+    var links=[].slice.call(document.querySelectorAll(".np-toc a")); if(!links.length) return;
+    var heads=links.map(function(a){{return document.getElementById(a.getAttribute("href").slice(1))}}).filter(Boolean);
+    function update(){{
+      var cur=heads[0];
+      heads.forEach(function(h){{if(h.getBoundingClientRect().top<160) cur=h}});
+      links.forEach(function(a){{a.classList.toggle("on",a.getAttribute("href")==="#"+cur.id)}});
+    }}
+    addEventListener("scroll",update,{{passive:true}}); update();
+  }})();
+</script>'''
+            data = []
+            for m in notes:
+                a_nl, _ = text(m, "nl")
+                a_en, _ = text(m, "en")
+                data.append({
+                    "date": m["date"].isoformat(), "url": note_url(lang, m["slug"]),
+                    "nl": a_nl["title"], "en": a_en["title"], "exNl": a_nl["excerpt"], "exEn": a_en["excerpt"],
+                })
+            page = shell.replace("{{content}}", content)
+            write(OUT / prefix(lang).lstrip("/") / "notes" / n["slug"] / "index.html", fill(page, {
+                "lang": lang, "title": html.escape(nt["title"]) + " · Omnistry",
                 "description": html.escape(nt["excerpt"] or nt["title"]),
                 "head_links": head_links(f'/notes/{n["slug"]}/', f'/en/notes/{n["slug"]}/', lang),
-                "alt_url": note_url(alt, n["slug"]), "content": content,
+                "notes_url": notes_url(lang), "alt_url": note_url(alt, n["slug"]),
+                "notes_json": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
             }))
 
     # Sitemap
