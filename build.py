@@ -27,6 +27,8 @@ T = {
         "notes_title": "Notes · Omnistry",
         "notes_desc": "Notes van Omnistry over design, bouwen en kleine tools.",
         "notes_h1": "Alle <em>notes.</em>",
+        "notes_sub": "Korte stukken over AI, design en bouwen. Wat ik leer terwijl ik kleine tools maak.",
+        "read_on": "Lees verder",
         "notes_empty": "De eerste note komt eraan.",
         "back": "← Alle notes",
         "home": "Home",
@@ -44,6 +46,8 @@ T = {
         "notes_title": "Notes · Omnistry",
         "notes_desc": "Notes from Omnistry on design, building and small tools.",
         "notes_h1": "All <em>notes.</em>",
+        "notes_sub": "Short reads on AI, design and building. What I learn while making small tools.",
+        "read_on": "Read on",
         "notes_empty": "The first note is on its way.",
         "back": "← All notes",
         "home": "Home",
@@ -221,25 +225,72 @@ def build():
             "home_url": home_url(lang), "notes_url": notes_url(lang), "year": year, "t_home": t["home"],
         }
 
+        # Shared for every page that uses the homepage nav (notes overview + single notes)
+        shell = note_shell(home_tpl, home_url(lang))
+        nav_data = []
+        for m in notes:
+            a_nl, _ = text(m, "nl")
+            a_en, _ = text(m, "en")
+            nav_data.append({
+                "date": m["date"].isoformat(), "url": note_url(lang, m["slug"]),
+                "nl": a_nl["title"], "en": a_en["title"], "exNl": a_nl["excerpt"], "exEn": a_en["excerpt"],
+            })
+        nav_json = json.dumps(nav_data, ensure_ascii=False).replace("</", "<\\/")
+        clock = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>'
+
         # Notes overview
         if notes:
-            items = "\n".join(
-                f'      <li><a href="{note_url(lang, n["slug"])}"><span class="d">{fmt_date(n["date"], lang)}</span>'
-                f'<span><b>{html.escape(text(n, lang)[0]["title"])}</b>'
-                + (f'<p>{html.escape(text(n, lang)[0]["excerpt"])}</p>' if text(n, lang)[0]["excerpt"] else "")
-                + '</span><span class="arr">→</span></a></li>'
-                for n in notes)
-            body = f'    <ul class="list">\n{items}\n    </ul>'
+            def meta(n):
+                nt, _ = text(n, lang)
+                return (f'<span class="nl-meta"><time datetime="{n["date"].isoformat()}">{fmt_date(n["date"], lang)}</time>'
+                        f'<i></i>{clock}{reading_minutes(nt["body"])} {t["t_min"]}</span>')
+
+            first, rest = notes[0], notes[1:]
+            ft, _ = text(first, lang)
+            f_img = (f'<img src="{html.escape(first["image"])}" alt="">' if first["image"]
+                     else '<span class="nl-ph" aria-hidden="true"><svg viewBox="0 0 1000 1060" fill="currentColor"><use href="#omx"/></svg></span>')
+            featured = f'''
+      <a class="nl-feat" href="{note_url(lang, first["slug"])}">
+        <span class="nl-feat-img">{f_img}</span>
+        <span class="nl-feat-txt">
+          {meta(first)}
+          <b>{html.escape(ft["title"])}</b>
+          {f'<span class="nl-ex">{html.escape(ft["excerpt"])}</span>' if ft["excerpt"] else ""}
+          <span class="nl-go">{t["read_on"]} →</span>
+        </span>
+      </a>'''
+            rows = ""
+            for n in rest:
+                nt, _ = text(n, lang)
+                thumb = f'<span class="nl-th"><img src="{html.escape(n["image"])}" alt=""></span>' if n["image"] else '<span class="nl-th"><span class="nl-ph" aria-hidden="true"><svg viewBox="0 0 1000 1060" fill="currentColor"><use href="#omx"/></svg></span></span>'
+                rows += (f'\n        <li><a href="{note_url(lang, n["slug"])}">{thumb}<span class="nl-row-txt">{meta(n)}'
+                         f'<b>{html.escape(nt["title"])}</b>'
+                         + (f'<span class="nl-ex">{html.escape(nt["excerpt"])}</span>' if nt["excerpt"] else "")
+                         + '</span><span class="nl-arr">→</span></a></li>')
+            listing = featured + (f'\n      <ul class="nl-list">{rows}\n      </ul>' if rest else "")
         else:
-            body = f'    <p class="empty">{t["notes_empty"]}</p>'
-        write(OUT / prefix(lang).lstrip("/") / "notes" / "index.html", fill(page_tpl, {
-            **common, "title": t["notes_title"], "description": html.escape(t["notes_desc"]),
-            "head_links": head_links("/notes/", "/en/notes/", lang), "alt_url": notes_url(alt),
-            "content": f'    <h1>{t["notes_h1"]}</h1>\n{body}',
+            listing = f'\n      <p class="nl-empty">{t["notes_empty"]}</p>'
+        content = f'''<main class="np">
+  <header class="np-head">
+    <div class="np-grid">
+      <div class="np-head-in">
+        <h1>{t["notes_h1"]}</h1>
+        <p class="np-lead">{t["notes_sub"]}</p>
+      </div>
+    </div>
+  </header>
+  <div class="np-body nl-body">
+    <div class="nl-wrap">{listing}
+    </div>
+  </div>
+</main>'''
+        write(OUT / prefix(lang).lstrip("/") / "notes" / "index.html", fill(shell.replace("{{content}}", content), {
+            "lang": lang, "title": t["notes_title"], "description": html.escape(t["notes_desc"]),
+            "head_links": head_links("/notes/", "/en/notes/", lang),
+            "notes_url": notes_url(lang), "alt_url": notes_url(alt), "notes_json": nav_json,
         }))
 
         # Single notes
-        shell = note_shell(home_tpl, home_url(lang))
         for n in notes:
             nt, fallback = text(n, lang)
             body_html, toc = md_toc(nt["body"])
@@ -292,21 +343,13 @@ def build():
     addEventListener("scroll",update,{{passive:true}}); update();
   }})();
 </script>'''
-            data = []
-            for m in notes:
-                a_nl, _ = text(m, "nl")
-                a_en, _ = text(m, "en")
-                data.append({
-                    "date": m["date"].isoformat(), "url": note_url(lang, m["slug"]),
-                    "nl": a_nl["title"], "en": a_en["title"], "exNl": a_nl["excerpt"], "exEn": a_en["excerpt"],
-                })
             page = shell.replace("{{content}}", content)
             write(OUT / prefix(lang).lstrip("/") / "notes" / n["slug"] / "index.html", fill(page, {
                 "lang": lang, "title": html.escape(nt["title"]) + " · Omnistry",
                 "description": html.escape(nt["excerpt"] or nt["title"]),
                 "head_links": head_links(f'/notes/{n["slug"]}/', f'/en/notes/{n["slug"]}/', lang),
                 "notes_url": notes_url(lang), "alt_url": note_url(alt, n["slug"]),
-                "notes_json": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
+                "notes_json": nav_json,
             }))
 
     # Sitemap
