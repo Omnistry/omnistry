@@ -132,6 +132,7 @@ def load_notes():
             "slug": f.stem,
             "date": d,
             "image": str(meta.get("image") or ""),
+            "card_image": str(meta.get("card_image") or ""),
             "nl": {"title": title, "excerpt": str(meta.get("excerpt") or ""), "body": body.strip()},
             "en": {
                 "title": str(meta.get("title_en") or ""),
@@ -249,7 +250,8 @@ def build():
             cards = ""
             for n in notes:
                 nt, _ = text(n, lang)
-                img = f'<img src="{html.escape(n["image"])}" alt="" loading="lazy">' if n["image"] else ph
+                card_src = n["card_image"] or n["image"]
+                img = f'<img src="{html.escape(card_src)}" alt="" loading="lazy">' if card_src else ph
                 cards += (f'\n        <a class="nl-card" href="{note_url(lang, n["slug"])}">'
                           f'<span class="nl-img">{img}</span>'
                           f'<span class="nl-txt">{meta(n)}<b>{html.escape(nt["title"])}</b>'
