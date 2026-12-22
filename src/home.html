@@ -814,9 +814,17 @@
         <div class="pc-visual" aria-hidden="true">
           <div class="v-write2">
             <svg class="vw2-env" viewBox="0 0 260 180" fill="none">
-              <rect x="2" y="2" width="256" height="176" rx="8" fill="#f1e7dc" stroke="#e2d3c4" stroke-width="2"/>
-              <path d="M4 172L130 86L256 172" fill="#ebdfd2" stroke="#e2d3c4" stroke-width="2" stroke-linejoin="round"/>
-              <path d="M4 6L130 104L256 6Z" fill="#fbf7f2" stroke="#e2d3c4" stroke-width="2" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="vw2-top" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#fffefc"/><stop offset="1" stop-color="#f8f3ed"/></linearGradient>
+                <linearGradient id="vw2-right" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefd"/><stop offset="1" stop-color="#f6f0e9"/></linearGradient>
+                <linearGradient id="vw2-bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe5da"/><stop offset="1" stop-color="#e9ddd0"/></linearGradient>
+              </defs>
+              <rect x="2" y="2" width="256" height="176" rx="9" fill="#efe5da" stroke="#e4d4c3" stroke-width="1.6"/>
+              <path d="M6 174L124 98Q130 94 136 98L254 174Z" fill="url(#vw2-bottom)"/>
+              <path d="M4 8L4 172L120 96Q124 92 120 88Z" fill="#f2e9df"/>
+              <path d="M256 8L256 172L140 96Q136 92 140 88Z" fill="url(#vw2-right)" stroke="#e6d7c7" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M8 8L122 104Q130 110 138 104L252 8" fill="none" stroke="rgba(120,90,60,.10)" stroke-width="6" stroke-linejoin="round" transform="translate(0 3)"/>
+              <path d="M4 4L256 4L140 101Q130 109 120 101Z" fill="url(#vw2-top)" stroke="#e6d7c7" stroke-width="1.4" stroke-linejoin="round"/>
             </svg>
             <div class="vw2-card"><img src="/assets/writehere-card.webp" alt="" width="640" height="903" loading="lazy" decoding="async"></div>
           </div>
