@@ -93,14 +93,50 @@ def fmt_date(d, lang):
     return f"{d.day} {MONTHS[lang][d.month - 1]} {d.year}" if lang == "nl" else f"{d.day} {MONTHS[lang][d.month - 1]} {d.year}"
 
 
-def head_links(path_nl, path_en, lang):
+def head_links(path_nl, path_en, lang, title="", desc="", image="/og-image.jpg", kind="website"):
     canon = SITE + (path_nl if lang == "nl" else path_en)
+    img = image if image.startswith("http") else SITE + image
     return "\n".join([
         f'<link rel="canonical" href="{canon}">',
         f'<link rel="alternate" hreflang="nl" href="{SITE}{path_nl}">',
         f'<link rel="alternate" hreflang="en" href="{SITE}{path_en}">',
         f'<link rel="alternate" hreflang="x-default" href="{SITE}{path_nl}">',
+        '<meta property="og:site_name" content="Omnistry">',
+        f'<meta property="og:type" content="{kind}">',
+        f'<meta property="og:url" content="{canon}">',
+        f'<meta property="og:title" content="{title}">',
+        f'<meta property="og:description" content="{desc}">',
+        f'<meta property="og:image" content="{img}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:locale" content="{"nl_NL" if lang == "nl" else "en_GB"}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{title}">',
+        f'<meta name="twitter:description" content="{desc}">',
+        f'<meta name="twitter:image" content="{img}">',
     ])
+
+
+def og_for_note(n):
+    """Share image for a note: its cover centred on the paper colour at 1200x630
+    (transparent PNGs otherwise turn black in WhatsApp/LinkedIn). Falls back to the default."""
+    if not n["image"]:
+        return "/og-image.jpg"
+    try:
+        from PIL import Image
+        from urllib.parse import unquote
+        src = ROOT / "static" / unquote(n["image"]).lstrip("/")
+        im = Image.open(src).convert("RGBA")
+        im.thumbnail((1080, 540), Image.LANCZOS)
+        bg = Image.new("RGBA", (1200, 630), (243, 241, 236, 255))
+        bg.alpha_composite(im, ((1200 - im.width) // 2, (630 - im.height) // 2))
+        out = OUT / "og" / f'{n["slug"]}.jpg'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        bg.convert("RGB").save(out, quality=88)
+        return f'/og/{n["slug"]}.jpg'
+    except Exception as e:
+        print("og image skipped for", n["slug"], e)
+        return "/og-image.jpg"
 
 
 def fill(tpl, values):
@@ -220,7 +256,7 @@ def build():
             })
         write(OUT / prefix(lang).lstrip("/") / "index.html", fill(home_tpl, {
             "lang": lang, "title": html.escape(t["home_title"]), "description": html.escape(t["home_desc"]),
-            "head_links": head_links("/", "/en/", lang), "notes_url": notes_url(lang), "alt_url": home_url(alt),
+            "head_links": head_links("/", "/en/", lang, html.escape(t["home_title"]), html.escape(t["home_desc"])), "notes_url": notes_url(lang), "alt_url": home_url(alt),
             "notes_json": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
         }))
 
@@ -280,13 +316,14 @@ def build():
 </main>'''
         write(OUT / prefix(lang).lstrip("/") / "notes" / "index.html", fill(shell.replace("{{content}}", content), {
             "lang": lang, "title": t["notes_title"], "description": html.escape(t["notes_desc"]),
-            "head_links": head_links("/notes/", "/en/notes/", lang),
+            "head_links": head_links("/notes/", "/en/notes/", lang, t["notes_title"], html.escape(t["notes_desc"])),
             "notes_url": notes_url(lang), "alt_url": notes_url(alt), "notes_json": nav_json,
         }))
 
         # Single notes
         for n in notes:
             nt, fallback = text(n, lang)
+            og_img = og_for_note(n)
             body_html, toc = md_toc(nt["body"])
             only = f'\n        <p class="np-only">{t["only_other"]}</p>' if fallback and t["only_other"] else ""
             lead = f'\n        <p class="np-lead">{html.escape(nt["excerpt"])}</p>' if nt["excerpt"] else ""
@@ -341,7 +378,8 @@ def build():
             write(OUT / prefix(lang).lstrip("/") / "notes" / n["slug"] / "index.html", fill(page, {
                 "lang": lang, "title": html.escape(nt["title"]) + " · Omnistry",
                 "description": html.escape(nt["excerpt"] or nt["title"]),
-                "head_links": head_links(f'/notes/{n["slug"]}/', f'/en/notes/{n["slug"]}/', lang),
+                "head_links": head_links(f'/notes/{n["slug"]}/', f'/en/notes/{n["slug"]}/', lang,
+                                         html.escape(nt["title"]), html.escape(nt["excerpt"] or nt["title"]), og_img, "article"),
                 "notes_url": notes_url(lang), "alt_url": note_url(alt, n["slug"]),
                 "notes_json": nav_json,
             }))
