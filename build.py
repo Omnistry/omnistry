@@ -245,29 +245,17 @@ def build():
                 return (f'<span class="nl-meta"><time datetime="{n["date"].isoformat()}">{fmt_date(n["date"], lang)}</time>'
                         f'<i></i>{clock}{reading_minutes(nt["body"])} {t["t_min"]}</span>')
 
-            first, rest = notes[0], notes[1:]
-            ft, _ = text(first, lang)
-            f_img = (f'<img src="{html.escape(first["image"])}" alt="">' if first["image"]
-                     else '<span class="nl-ph" aria-hidden="true"><svg viewBox="0 0 1000 1060" fill="currentColor"><use href="#omx"/></svg></span>')
-            featured = f'''
-      <a class="nl-feat" href="{note_url(lang, first["slug"])}">
-        <span class="nl-feat-img">{f_img}</span>
-        <span class="nl-feat-txt">
-          {meta(first)}
-          <b>{html.escape(ft["title"])}</b>
-          {f'<span class="nl-ex">{html.escape(ft["excerpt"])}</span>' if ft["excerpt"] else ""}
-          <span class="nl-go">{t["read_on"]} →</span>
-        </span>
-      </a>'''
-            rows = ""
-            for n in rest:
+            ph = '<span class="nl-ph" aria-hidden="true"><svg viewBox="0 0 1000 1060" fill="currentColor"><use href="#omx"/></svg></span>'
+            cards = ""
+            for n in notes:
                 nt, _ = text(n, lang)
-                thumb = f'<span class="nl-th"><img src="{html.escape(n["image"])}" alt=""></span>' if n["image"] else '<span class="nl-th"><span class="nl-ph" aria-hidden="true"><svg viewBox="0 0 1000 1060" fill="currentColor"><use href="#omx"/></svg></span></span>'
-                rows += (f'\n        <li><a href="{note_url(lang, n["slug"])}">{thumb}<span class="nl-row-txt">{meta(n)}'
-                         f'<b>{html.escape(nt["title"])}</b>'
-                         + (f'<span class="nl-ex">{html.escape(nt["excerpt"])}</span>' if nt["excerpt"] else "")
-                         + '</span><span class="nl-arr">→</span></a></li>')
-            listing = featured + (f'\n      <ul class="nl-list">{rows}\n      </ul>' if rest else "")
+                img = f'<img src="{html.escape(n["image"])}" alt="" loading="lazy">' if n["image"] else ph
+                cards += (f'\n        <a class="nl-card" href="{note_url(lang, n["slug"])}">'
+                          f'<span class="nl-img">{img}</span>'
+                          f'<span class="nl-txt">{meta(n)}<b>{html.escape(nt["title"])}</b>'
+                          + (f'<span class="nl-ex">{html.escape(nt["excerpt"])}</span>' if nt["excerpt"] else "")
+                          + '</span></a>')
+            listing = f'\n      <div class="nl-grid">{cards}\n      </div>'
         else:
             listing = f'\n      <p class="nl-empty">{t["notes_empty"]}</p>'
         content = f'''<main class="np">
